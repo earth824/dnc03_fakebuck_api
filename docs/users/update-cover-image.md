@@ -4,7 +4,7 @@
 
 ทำงานเหมือน [Update profile image](update-profile-image.md) ทุกอย่าง ต่างกันแค่ path และ field ที่ถูกแก้ (`coverImageUrl`)
 
-> **สถานะ:** ออกแบบแล้ว ยังไม่ได้ implement
+> **สถานะ:** ใช้งานได้แล้ว
 
 ## Endpoint
 

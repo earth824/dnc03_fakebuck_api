@@ -1,6 +1,6 @@
 # Plan: อัปโหลดรูปโปรไฟล์และรูปหน้าปก (ฝั่ง API)
 
-> **สถานะ:** ออกแบบแล้ว ยังไม่ได้ implement
+> **สถานะ:** ใช้งานได้แล้ว
 >
 > ส่วนของ web อยู่ใน repo web ที่ `docs/plans/profile-images.md`
 
@@ -116,7 +116,7 @@ public_id ที่ใช้:
   - ทดสอบ: เห็นรูปใน Cloudinary console และอัปซ้ำแล้วรูปเดิมถูกทับ
 - [x] **5. บันทึกลง DB** `updateImages` ใน repository, method ใน service, `IMAGE_UPLOAD_FAILED` คืน `UserProfileDto`
   - ทดสอบ: `GET /users/:id` เห็น URL ใหม่ แล้วเปลี่ยนสถานะ docs เป็น "ใช้งานได้แล้ว"
-- [ ] **6. `PUT /users/me/cover-image`** ใช้ชิ้นเดิมซ้ำ พร้อม docs
+- [x] **6. `PUT /users/me/cover-image`** ใช้ชิ้นเดิมซ้ำ พร้อม docs
 
 ## การทดสอบ
 

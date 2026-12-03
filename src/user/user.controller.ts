@@ -52,4 +52,19 @@ export class UserController {
 
     return { data: toUserProfileDto(updated) };
   }
+
+  @Put('me/cover-image')
+  @Header('Cache-Control', 'no-store')
+  @UseInterceptors(ImageFileInterceptor)
+  async updateCoverImage(
+    @CurrentUser() user: User,
+    @UploadedFile(ParseImageFilePipe) file: Express.Multer.File,
+  ): Promise<{ data: UserProfileDto }> {
+    const updated = await this.userService.updateCoverImage(user.id, {
+      buffer: file.buffer,
+      mimeType: file.mimetype,
+    });
+
+    return { data: toUserProfileDto(updated) };
+  }
 }

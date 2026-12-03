@@ -56,6 +56,18 @@ export class UserService {
     });
   }
 
+  /** Replaces the user's cover image, the same way as the profile image. */
+  async updateCoverImage(userId: string, file: ImageFile): Promise<User> {
+    const image = await this.imageStorage.upload(
+      file,
+      `fakebuck/users/${userId}/cover`,
+    );
+
+    return this.userRepository.updateImages(userId, {
+      coverImageUrl: image.url,
+    });
+  }
+
   findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
     return this.userRepository.findCredentialsByEmail(email);
   }
