@@ -9,7 +9,11 @@ import {
   FriendshipNotFoundError,
 } from './friend.errors.js';
 import { FriendRepository } from './friend.repository.js';
-import type { Friendship, RelationshipStatus } from './friend.types.js';
+import type {
+  FriendRequestItem,
+  Friendship,
+  RelationshipStatus,
+} from './friend.types.js';
 
 @Injectable()
 export class FriendService {
@@ -118,6 +122,16 @@ export class FriendService {
     if (!deleted) {
       throw new FriendRequestNotFoundError();
     }
+  }
+
+  /** Requests other users sent to `meId` that wait for an answer. */
+  listIncomingRequests(meId: string): Promise<FriendRequestItem[]> {
+    return this.friendRepository.findIncomingRequests(meId);
+  }
+
+  /** Requests `meId` sent that wait for the other user's answer. */
+  listOutgoingRequests(meId: string): Promise<FriendRequestItem[]> {
+    return this.friendRepository.findOutgoingRequests(meId);
   }
 
   // The first checks of send and status: not yourself, and the other user

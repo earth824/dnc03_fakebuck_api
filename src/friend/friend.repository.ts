@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { isUniqueConstraintError } from '../persistence/prisma-error.js';
 import { PrismaService } from '../persistence/prisma.service.js';
 import type { FriendPair } from './friend-pair.js';
-import type { Friendship } from './friend.types.js';
+import type { UserSummary } from '../user/user.types.js';
+import type { FriendRequestItem, Friendship } from './friend.types.js';
 
 const friendshipSelect = {
   id: true,
@@ -12,6 +13,19 @@ const friendshipSelect = {
   status: true,
   createdAt: true,
   acceptedAt: true,
+} as const;
+
+const userSummarySelect = {
+  id: true,
+  displayName: true,
+  profileImageUrl: true,
+} as const;
+
+// Both users of the row, to pick the one on the other side.
+const pairUsersSelect = {
+  userLowId: true,
+  userLow: { select: userSummarySelect },
+  userHigh: { select: userSummarySelect },
 } as const;
 
 @Injectable()
@@ -89,4 +103,44 @@ export class FriendRepository {
 
     return count > 0;
   }
+
+  /** PENDING requests other users sent to `userId`, newest first. */
+  findIncomingRequests(userId: string): Promise<FriendRequestItem[]> {
+    return this.findRequests(userId, 'incoming');
+  }
+
+  /** PENDING requests `userId` sent, newest first. */
+  findOutgoingRequests(userId: string): Promise<FriendRequestItem[]> {
+    return this.findRequests(userId, 'outgoing');
+  }
+
+  private async findRequests(
+    userId: string,
+    direction: 'incoming' | 'outgoing',
+  ): Promise<FriendRequestItem[]> {
+    const rows = await this.prisma.friendship.findMany({
+      where: {
+        // Finds the user's rows through the pair's indexes; requesterId has
+        // none, so it only narrows them.
+        OR: [{ userLowId: userId }, { userHighId: userId }],
+        status: 'PENDING',
+        requesterId: direction === 'outgoing' ? userId : { not: userId },
+      },
+      select: { ...pairUsersSelect, createdAt: true },
+      // id (uuid v7) breaks ties between rows created in the same instant.
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+
+    return rows.map((row) => ({
+      user: otherUser(row, userId),
+      requestedAt: row.createdAt,
+    }));
+  }
+}
+
+function otherUser(
+  row: { userLowId: string; userLow: UserSummary; userHigh: UserSummary },
+  userId: string,
+): UserSummary {
+  return row.userLowId === userId ? row.userHigh : row.userLow;
 }

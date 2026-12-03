@@ -9,6 +9,13 @@ export interface User {
   updatedAt: Date;
 }
 
+// The few fields shown next to a user in a list.
+export interface UserSummary {
+  id: string;
+  displayName: string | null;
+  profileImageUrl: string | null;
+}
+
 export interface UserCredentials extends User {
   passwordHash: string;
 }

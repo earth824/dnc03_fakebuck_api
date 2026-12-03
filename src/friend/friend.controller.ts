@@ -15,6 +15,10 @@ import {
   type FriendUserIdParamsDto,
 } from './dto/friend-user-id-params.dto.js';
 import {
+  toFriendRequestItemDto,
+  type FriendRequestItemDto,
+} from './dto/friend-request-item.dto.js';
+import {
   toFriendshipStatusDto,
   type FriendshipStatusDto,
 } from './dto/friendship-status.dto.js';
@@ -71,6 +75,26 @@ export class FriendController {
     @Param({ schema: friendUserIdParamsSchema }) params: FriendUserIdParamsDto,
   ): Promise<void> {
     await this.friendService.unfriend(user.id, params.userId);
+  }
+
+  @Get('requests/incoming')
+  @Header('Cache-Control', 'no-store')
+  async listIncomingRequests(
+    @CurrentUser() user: User,
+  ): Promise<{ data: FriendRequestItemDto[] }> {
+    const items = await this.friendService.listIncomingRequests(user.id);
+
+    return { data: items.map(toFriendRequestItemDto) };
+  }
+
+  @Get('requests/outgoing')
+  @Header('Cache-Control', 'no-store')
+  async listOutgoingRequests(
+    @CurrentUser() user: User,
+  ): Promise<{ data: FriendRequestItemDto[] }> {
+    const items = await this.friendService.listOutgoingRequests(user.id);
+
+    return { data: items.map(toFriendRequestItemDto) };
   }
 
   @Get('status/:userId')

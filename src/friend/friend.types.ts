@@ -1,3 +1,5 @@
+import type { UserSummary } from '../user/user.types.js';
+
 // As stored: one row per pair of users.
 export type FriendshipStatus = 'PENDING' | 'ACCEPTED';
 
@@ -17,3 +19,9 @@ export interface Friendship {
 // incoming for the other user.
 export type RelationshipStatus =
   'NONE' | 'OUTGOING_REQUEST' | 'INCOMING_REQUEST' | 'FRIENDS';
+
+// A PENDING request in a list; `user` is the other side of it.
+export interface FriendRequestItem {
+  user: UserSummary;
+  requestedAt: Date;
+}
