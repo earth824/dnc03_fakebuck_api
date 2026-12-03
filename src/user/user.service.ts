@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { HashService } from '../hash/hash.service.js';
+import { UserNotFoundError } from './user.errors.js';
 import { UserRepository } from './user.repository.js';
 import type { User, UserCredentials } from './user.types.js';
 
@@ -23,6 +24,16 @@ export class UserService {
 
   findById(id: string): Promise<User | null> {
     return this.userRepository.findById(id);
+  }
+
+  async getById(id: string): Promise<User> {
+    const user = await this.userRepository.findById(id);
+
+    if (!user) {
+      throw new UserNotFoundError();
+    }
+
+    return user;
   }
 
   findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
