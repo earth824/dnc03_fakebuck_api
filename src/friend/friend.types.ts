@@ -25,3 +25,9 @@ export interface FriendRequestItem {
   user: UserSummary;
   requestedAt: Date;
 }
+
+// A friend in a list.
+export interface FriendItem {
+  user: UserSummary;
+  friendsSince: Date;
+}

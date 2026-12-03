@@ -3,7 +3,11 @@ import { isUniqueConstraintError } from '../persistence/prisma-error.js';
 import { PrismaService } from '../persistence/prisma.service.js';
 import type { FriendPair } from './friend-pair.js';
 import type { UserSummary } from '../user/user.types.js';
-import type { FriendRequestItem, Friendship } from './friend.types.js';
+import type {
+  FriendItem,
+  FriendRequestItem,
+  Friendship,
+} from './friend.types.js';
 
 const friendshipSelect = {
   id: true,
@@ -112,6 +116,25 @@ export class FriendRepository {
   /** PENDING requests `userId` sent, newest first. */
   findOutgoingRequests(userId: string): Promise<FriendRequestItem[]> {
     return this.findRequests(userId, 'outgoing');
+  }
+
+  /** Friends of `userId` (ACCEPTED rows), most recent friendship first. */
+  async findFriends(userId: string): Promise<FriendItem[]> {
+    const rows = await this.prisma.friendship.findMany({
+      where: {
+        OR: [{ userLowId: userId }, { userHighId: userId }],
+        status: 'ACCEPTED',
+      },
+      select: { ...pairUsersSelect, createdAt: true, acceptedAt: true },
+      orderBy: [{ acceptedAt: 'desc' }, { id: 'desc' }],
+    });
+
+    return rows.map((row) => ({
+      user: otherUser(row, userId),
+      // acceptRequest always sets acceptedAt with ACCEPTED; the column is
+      // nullable only because PENDING rows have none.
+      friendsSince: row.acceptedAt ?? row.createdAt,
+    }));
   }
 
   private async findRequests(

@@ -14,6 +14,7 @@ import {
   friendUserIdParamsSchema,
   type FriendUserIdParamsDto,
 } from './dto/friend-user-id-params.dto.js';
+import { toFriendItemDto, type FriendItemDto } from './dto/friend-item.dto.js';
 import {
   toFriendRequestItemDto,
   type FriendRequestItemDto,
@@ -95,6 +96,16 @@ export class FriendController {
     const items = await this.friendService.listOutgoingRequests(user.id);
 
     return { data: items.map(toFriendRequestItemDto) };
+  }
+
+  @Get('of/:userId')
+  @Header('Cache-Control', 'no-store')
+  async listFriends(
+    @Param({ schema: friendUserIdParamsSchema }) params: FriendUserIdParamsDto,
+  ): Promise<{ data: FriendItemDto[] }> {
+    const items = await this.friendService.listFriends(params.userId);
+
+    return { data: items.map(toFriendItemDto) };
   }
 
   @Get('status/:userId')

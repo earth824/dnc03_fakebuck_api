@@ -10,6 +10,7 @@ import {
 } from './friend.errors.js';
 import { FriendRepository } from './friend.repository.js';
 import type {
+  FriendItem,
   FriendRequestItem,
   Friendship,
   RelationshipStatus,
@@ -132,6 +133,16 @@ export class FriendService {
   /** Requests `meId` sent that wait for the other user's answer. */
   listOutgoingRequests(meId: string): Promise<FriendRequestItem[]> {
     return this.friendRepository.findOutgoingRequests(meId);
+  }
+
+  /**
+   * Friends of any user, the same list whoever asks. `userId` may be the
+   * signed-in user's own id; an unknown user is USER_NOT_FOUND.
+   */
+  async listFriends(userId: string): Promise<FriendItem[]> {
+    await this.userService.getById(userId);
+
+    return this.friendRepository.findFriends(userId);
   }
 
   // The first checks of send and status: not yourself, and the other user
