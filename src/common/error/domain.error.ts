@@ -1,5 +1,6 @@
 export type DomainErrorCode =
   | 'EMAIL_ALREADY_EXISTS'
+  | 'IMAGE_UPLOAD_FAILED'
   | 'INVALID_CREDENTIALS'
   | 'UNAUTHENTICATED'
   | 'USER_NOT_FOUND';

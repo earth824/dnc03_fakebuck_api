@@ -112,7 +112,7 @@ public_id ที่ใช้:
   - ทดสอบ: app boot ได้ และถ้าขาด key app ต้อง boot ไม่ขึ้น
 - [x] **3. Route เปล่า `PUT /users/me/profile-image`** มี `FileInterceptor` + `ParseFilePipe` คืนข้อมูลไฟล์ชั่วคราว (`mimeType`, `size`)
   - ทดสอบ: curl `-F image=@...` ดู flow ของ multipart, กรณี 400 และ 413
-- [ ] **4. `ImageStorageModule` + Cloudinary** ต่อเข้ากับ route คืน URL ชั่วคราว (ยังไม่บันทึกลง DB)
+- [x] **4. `ImageStorageModule` + Cloudinary** ต่อเข้ากับ route คืน URL ชั่วคราว (ยังไม่บันทึกลง DB)
   - ทดสอบ: เห็นรูปใน Cloudinary console และอัปซ้ำแล้วรูปเดิมถูกทับ
 - [ ] **5. บันทึกลง DB** `updateImages` ใน repository, method ใน service, `IMAGE_UPLOAD_FAILED` คืน `UserProfileDto`
   - ทดสอบ: `GET /users/:id` เห็น URL ใหม่ แล้วเปลี่ยนสถานะ docs เป็น "ใช้งานได้แล้ว"
