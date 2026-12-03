@@ -2,7 +2,7 @@
 
 > **สถานะ:** ฝั่ง API ใช้งานได้แล้ว (ขั้น 1–11) ฝั่ง web ยังไม่ได้ทำ
 >
-> ส่วนของ web จะเขียนแยกใน repo web ที่ `docs/plans/friends.md` เมื่อฝั่ง API เสร็จ (ร่างไว้ใน [ส่วนของ web](#ส่วนของ-web))
+> ส่วนของ web อยู่ใน repo web ที่ `docs/plans/friends.md` (ขั้น 12–15)
 
 ## ที่มา
 
@@ -198,11 +198,12 @@ model Friendship {
 
 ## ส่วนของ web
 
-ร่างไว้ก่อน จะเขียนละเอียดใน repo web ตาม `docs/conventions.md` เมื่อ API เสร็จ
+แผนเต็มอยู่ใน repo web ที่ `docs/plans/friends.md` ซึ่งแทนร่างเดิมที่เคยอยู่ตรงนี้:
 
-- [ ] **12. `features/friend/`** `types.ts`, `api/friend.api.ts`, actions แบบ `upload-image.action.ts` (ไม่ throw, แปลง code เป็นข้อความไทย, `UNAUTHENTICATED` → `clearAccessToken()`)
-- [ ] **13. ปุ่มเพื่อนบนหน้าโปรไฟล์** `ProfileView` โหลดสถานะใน `Promise.all` เดิม (เฉพาะเมื่อไม่ใช่เจ้าของ) แล้ววางปุ่มใน `ProfileHeader` ข้างชื่อ ปุ่มตามสถานะ: เพิ่มเพื่อน / ยกเลิกคำขอ / ยอมรับ + ปฏิเสธ / เพื่อน (มีเมนูเลิกเป็นเพื่อน) ใช้ `useTransition` + toast + `router.refresh()` และปรับ `ProfileSkeleton`
-- [ ] **14. หน้า `/friends`** คำขอที่เข้ามา (ยอมรับ/ปฏิเสธ), คำขอที่ส่งออก (ยกเลิก), รายการเพื่อน แล้วเพิ่ม tab "เพื่อน" ใน `HeaderNav` พร้อมหน้านี้
+- **12.** types, api functions, schema และ Server Actions 5 ตัว
+- **13.** ปุ่มเพื่อนบนหน้าโปรไฟล์ (เลิกเป็นเพื่อนต้องยืนยันใน dialog)
+- **14.** หน้า `/friends` แบบเมนูซ้าย + 3 route (คำขอเป็นเพื่อน, คำขอที่ส่งไป, เพื่อนทั้งหมด) และแท็บ "เพื่อน" ใน header
+- **15.** การ์ด "เพื่อน" บนหน้าโปรไฟล์
 
 ## การทดสอบ
 
