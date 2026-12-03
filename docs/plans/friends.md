@@ -177,7 +177,7 @@ model Friendship {
 - [x] **1. Plan + docs** ไฟล์นี้ และ docs ของทั้ง 9 endpoint ใน `docs/friends/`
 - [x] **2. Schema + migration** enum, model, back-relation ใน `User`, CHECK constraints, generate client
   - ทดสอบ: `prisma migrate status`, ดู SQL ที่ได้, tsc
-- [ ] **3. โครง module** `nest g module/controller/service friend`, repository ว่าง, types, errors + code ในตาราง status, params schema, `toPair`
+- [x] **3. โครง module** `nest g module/controller/service friend`, repository ว่าง, types, errors + code ในตาราง status, params schema, `toPair`
   - ทดสอบ: tsc, lint, app boot ได้
 - [ ] **4. `POST /friends/requests/:userId`** ส่งคำขอ
   - ทดสอบ: 201, ส่งซ้ำ 409, ส่งหาตัวเอง 400, userId ไม่มีจริง 404

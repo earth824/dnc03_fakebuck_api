@@ -1,4 +1,28 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Param, Post } from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import type { User } from '../user/user.types.js';
+import {
+  friendUserIdParamsSchema,
+  type FriendUserIdParamsDto,
+} from './dto/friend-user-id-params.dto.js';
+import {
+  toFriendshipStatusDto,
+  type FriendshipStatusDto,
+} from './dto/friendship-status.dto.js';
+import { FriendService } from './friend.service.js';
 
 @Controller('friends')
-export class FriendController {}
+export class FriendController {
+  constructor(private readonly friendService: FriendService) {}
+
+  // 201 is Nest's default for POST.
+  @Post('requests/:userId')
+  async sendRequest(
+    @CurrentUser() user: User,
+    @Param({ schema: friendUserIdParamsSchema }) params: FriendUserIdParamsDto,
+  ): Promise<{ data: FriendshipStatusDto }> {
+    await this.friendService.sendRequest(user.id, params.userId);
+
+    return { data: toFriendshipStatusDto(params.userId, 'OUTGOING_REQUEST') };
+  }
+}
