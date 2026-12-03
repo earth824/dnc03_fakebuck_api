@@ -181,7 +181,7 @@ model Friendship {
   - ทดสอบ: tsc, lint, app boot ได้
 - [x] **4. `POST /friends/requests/:userId`** ส่งคำขอ
   - ทดสอบ: 201, ส่งซ้ำ 409, ส่งหาตัวเอง 400, userId ไม่มีจริง 404
-- [ ] **5. `GET /friends/status/:userId`** ทำต่อจากส่งคำขอทันที เพื่อใช้เช็กผลในขั้นถัดไป
+- [x] **5. `GET /friends/status/:userId`** ทำต่อจากส่งคำขอทันที เพื่อใช้เช็กผลในขั้นถัดไป
   - ทดสอบ: A เห็น `OUTGOING_REQUEST`, B เห็น `INCOMING_REQUEST`, คนอื่นเห็น `NONE`
 - [ ] **6. `DELETE /friends/requests/:userId`** ยกเลิกคำขอ
   - ทดสอบ: 204 แล้วสถานะเป็น `NONE`, ยกเลิกซ้ำ 404

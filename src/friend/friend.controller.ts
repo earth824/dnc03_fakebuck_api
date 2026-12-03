@@ -1,4 +1,4 @@
-import { Controller, Param, Post } from '@nestjs/common';
+import { Controller, Get, Header, Param, Post } from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { User } from '../user/user.types.js';
 import {
@@ -24,5 +24,17 @@ export class FriendController {
     await this.friendService.sendRequest(user.id, params.userId);
 
     return { data: toFriendshipStatusDto(params.userId, 'OUTGOING_REQUEST') };
+  }
+
+  @Get('status/:userId')
+  // Always show the latest status.
+  @Header('Cache-Control', 'no-store')
+  async getStatus(
+    @CurrentUser() user: User,
+    @Param({ schema: friendUserIdParamsSchema }) params: FriendUserIdParamsDto,
+  ): Promise<{ data: FriendshipStatusDto }> {
+    const status = await this.friendService.getStatus(user.id, params.userId);
+
+    return { data: toFriendshipStatusDto(params.userId, status) };
   }
 }

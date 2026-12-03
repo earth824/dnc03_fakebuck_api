@@ -7,6 +7,7 @@ import {
   FriendRequestAlreadyExistsError,
 } from './friend.errors.js';
 import { FriendRepository } from './friend.repository.js';
+import type { Friendship, RelationshipStatus } from './friend.types.js';
 
 @Injectable()
 export class FriendService {
@@ -23,11 +24,7 @@ export class FriendService {
    * an existing request or friendship between the two.
    */
   async sendRequest(requesterId: string, userId: string): Promise<void> {
-    if (requesterId === userId) {
-      throw new CannotFriendSelfError();
-    }
-
-    await this.userService.getById(userId);
+    await this.checkOtherUser(requesterId, userId);
 
     const pair = toPair(requesterId, userId);
     const created = await this.friendRepository.createRequest(
@@ -48,4 +45,40 @@ export class FriendService {
     }
     throw new FriendRequestAlreadyExistsError();
   }
+
+  /** The relationship between `meId` and `userId`, as `meId` sees it. */
+  async getStatus(meId: string, userId: string): Promise<RelationshipStatus> {
+    await this.checkOtherUser(meId, userId);
+
+    const friendship = await this.friendRepository.findByPair(
+      toPair(meId, userId),
+    );
+
+    return toRelationshipStatus(friendship, meId);
+  }
+
+  // The first checks of send and status: not yourself, and the other user
+  // exists (USER_NOT_FOUND).
+  private async checkOtherUser(meId: string, userId: string): Promise<void> {
+    if (meId === userId) {
+      throw new CannotFriendSelfError();
+    }
+
+    await this.userService.getById(userId);
+  }
+}
+
+function toRelationshipStatus(
+  friendship: Friendship | null,
+  meId: string,
+): RelationshipStatus {
+  if (!friendship) {
+    return 'NONE';
+  }
+  if (friendship.status === 'ACCEPTED') {
+    return 'FRIENDS';
+  }
+  return friendship.requesterId === meId
+    ? 'OUTGOING_REQUEST'
+    : 'INCOMING_REQUEST';
 }
