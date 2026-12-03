@@ -91,6 +91,21 @@ export class FriendService {
     }
   }
 
+  /** Rejects the PENDING request `userId` sent to `meId` by deleting it. */
+  async rejectRequest(meId: string, userId: string): Promise<void> {
+    checkNotSelf(meId, userId);
+
+    // Same delete as cancel, with the other user as the requester.
+    const deleted = await this.friendRepository.deletePendingRequest(
+      toPair(meId, userId),
+      userId,
+    );
+
+    if (!deleted) {
+      throw new FriendRequestNotFoundError();
+    }
+  }
+
   // The first checks of send and status: not yourself, and the other user
   // exists (USER_NOT_FOUND).
   private async checkOtherUser(meId: string, userId: string): Promise<void> {
