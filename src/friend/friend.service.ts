@@ -6,6 +6,7 @@ import {
   CannotFriendSelfError,
   FriendRequestAlreadyExistsError,
   FriendRequestNotFoundError,
+  FriendshipNotFoundError,
 } from './friend.errors.js';
 import { FriendRepository } from './friend.repository.js';
 import type { Friendship, RelationshipStatus } from './friend.types.js';
@@ -88,6 +89,19 @@ export class FriendService {
 
     if (!accepted) {
       throw new FriendRequestNotFoundError();
+    }
+  }
+
+  /** Ends the friendship between `meId` and `userId`, for both of them. */
+  async unfriend(meId: string, userId: string): Promise<void> {
+    checkNotSelf(meId, userId);
+
+    const deleted = await this.friendRepository.deleteFriendship(
+      toPair(meId, userId),
+    );
+
+    if (!deleted) {
+      throw new FriendshipNotFoundError();
     }
   }
 

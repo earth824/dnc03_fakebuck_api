@@ -77,4 +77,16 @@ export class FriendRepository {
 
     return count > 0;
   }
+
+  /**
+   * Deletes the pair's friendship (an ACCEPTED row), leaving a PENDING
+   * request alone. Returns false when the two were not friends.
+   */
+  async deleteFriendship(pair: FriendPair): Promise<boolean> {
+    const { count } = await this.prisma.friendship.deleteMany({
+      where: { ...pair, status: 'ACCEPTED' },
+    });
+
+    return count > 0;
+  }
 }

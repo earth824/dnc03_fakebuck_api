@@ -64,6 +64,15 @@ export class FriendController {
     await this.friendService.rejectRequest(user.id, params.userId);
   }
 
+  @Delete(':userId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async unfriend(
+    @CurrentUser() user: User,
+    @Param({ schema: friendUserIdParamsSchema }) params: FriendUserIdParamsDto,
+  ): Promise<void> {
+    await this.friendService.unfriend(user.id, params.userId);
+  }
+
   @Get('status/:userId')
   // Always show the latest status.
   @Header('Cache-Control', 'no-store')
