@@ -120,13 +120,13 @@ Response มี header `Cache-Control: no-store`
 
 #### `BAD_REQUEST`
 
-ส่งไฟล์มาใน field ที่ไม่ใช่ `image` multer ปฏิเสธก่อนตรวจอย่างอื่น ไม่มี `details`
+ส่งไฟล์มาใน field ที่ไม่ใช่ `image` หรือส่งมากกว่าหนึ่งไฟล์ multer ปฏิเสธก่อนตรวจอย่างอื่น ไม่มี `details` ท้าย `message` คือชื่อ field ที่ส่งมา
 
 ```json
 {
   "error": {
     "code": "BAD_REQUEST",
-    "message": "Unexpected field"
+    "message": "Unexpected file field - avatar"
   }
 }
 ```

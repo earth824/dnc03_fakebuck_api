@@ -1,4 +1,16 @@
-import { Controller, Get, Header, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Header,
+  Param,
+  Put,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import {
+  ImageFileInterceptor,
+  ParseImageFilePipe,
+} from '../common/upload/image-upload.js';
 import {
   userIdParamsSchema,
   type UserIdParamsDto,
@@ -22,5 +34,15 @@ export class UserController {
     const user = await this.userService.getById(params.id);
 
     return { data: toUserProfileDto(user) };
+  }
+
+  // Temporary: echoes the received file until the Cloudinary upload is added.
+  @Put('me/profile-image')
+  @Header('Cache-Control', 'no-store')
+  @UseInterceptors(ImageFileInterceptor)
+  updateProfileImage(
+    @UploadedFile(ParseImageFilePipe) file: Express.Multer.File,
+  ): { data: { mimeType: string; size: number } } {
+    return { data: { mimeType: file.mimetype, size: file.size } };
   }
 }

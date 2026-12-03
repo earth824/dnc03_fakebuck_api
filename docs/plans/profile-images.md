@@ -43,13 +43,13 @@ public_id ที่ใช้:
 |---|---|---|
 | 200 | — | อัปโหลดและบันทึกสำเร็จ |
 | 400 | `VALIDATION_ERROR` | ไม่มีไฟล์ หรือชนิดไฟล์ไม่รองรับ `details[].field` เป็น `image` |
-| 400 | `BAD_REQUEST` | ส่งไฟล์มาใน field อื่นที่ไม่ใช่ `image` (multer: `Unexpected field`) |
+| 400 | `BAD_REQUEST` | ส่งไฟล์มาใน field อื่นที่ไม่ใช่ `image` (multer: `Unexpected file field - <field>`) |
 | 401 | `UNAUTHENTICATED` | ไม่มี token หรือ token ไม่ถูกต้อง |
 | 413 | `PAYLOAD_TOO_LARGE` | ไฟล์ใหญ่เกิน 5 MB (multer ตัดก่อนเข้า handler) |
 | 502 | `IMAGE_UPLOAD_FAILED` | Cloudinary ตอบ error หรือติดต่อไม่ได้ |
 | 500 | `INTERNAL_SERVER_ERROR` | ข้อผิดพลาดอื่น |
 
-400 ใช้รูปแบบเดียวกับ `validationExceptionFactory` (ผ่าน `exceptionFactory` ของ `ParseFilePipe`) เพื่อให้ web ใช้ `toFieldErrors` ได้เหมือน endpoint อื่น
+400 สร้างด้วย `validationExceptionFactory` เดิม เพื่อให้ web ใช้ `toFieldErrors` ได้เหมือน endpoint อื่น
 
 ## โครงสร้างโค้ด
 
@@ -80,13 +80,21 @@ public_id ที่ใช้:
 - `src/user/user.types.ts`: `UpdateUserImagesData { profileImageUrl?: string; coverImageUrl?: string }`
 - `src/user/user.repository.ts`: `updateImages(id, data)` ใช้ `userSelect` เดิม (ไม่ select `passwordHash`)
 - `src/user/user.service.ts`: `updateProfileImage(userId, file)` และ `updateCoverImage(userId, file)` → `imageStorage.upload` → `repository.updateImages` → คืน `User`
-- `src/user/user.controller.ts`: 2 route ใช้ `FileInterceptor('image', { limits: { fileSize: 5 MB } })` + `ParseFilePipe` (`FileTypeValidator`) แล้วแปลง `Express.Multer.File` เป็น `ImageFile` ก่อนส่งให้ service
+- `src/user/user.controller.ts`: 2 route ใช้ `ImageFileInterceptor` + `ParseImageFilePipe` แล้วแปลง `Express.Multer.File` เป็น `ImageFile` ก่อนส่งให้ service
 - `src/user/user.module.ts`: import `ImageStorageModule`
+
+### รับไฟล์: `src/common/upload/image-upload.ts`
+
+ใช้ร่วมกันทั้ง 2 route
+
+- `ImageFileInterceptor` = `FileInterceptor('image', { limits: { fileSize: 5 MB } })` เก็บไฟล์ใน memory
+- `ParseImageFilePipe` เช็คว่ามีไฟล์ แล้วใช้ `FileTypeValidator` ตรวจชนิดจาก magic bytes ไม่ใช้ `ParseFilePipe` เพราะ error ตอนไม่มีไฟล์เป็นแค่ข้อความ `File is required` ซึ่งต้องเทียบ string ถึงจะเปลี่ยนข้อความได้
 
 ### Packages
 
 - `cloudinary`
-- dev: `@types/multer` (ตัว multer มากับ `@nestjs/platform-express` แล้ว)
+- `file-type` (`FileTypeValidator` import ตอนตรวจ ถ้าไม่มีจะปฏิเสธทุกไฟล์)
+- dev: `@types/multer` (ตัว multer มากับ `@nestjs/platform-express` แล้ว) และเพิ่ม `multer` ใน `types` ของ `tsconfig.json`
 
 ### Docs
 
@@ -100,9 +108,9 @@ public_id ที่ใช้:
 ทำทีละขั้น: ทำเฉพาะขั้นนั้น → ตรวจ (tsc, lint, curl ที่ทำได้) → ผู้ใช้ทดสอบ → commit → push เมื่อสั่ง
 
 - [x] **1. Docs ของ 2 endpoint** สถานะ "ออกแบบแล้ว ยังไม่ได้ implement" ([update-profile-image.md](../users/update-profile-image.md), [update-cover-image.md](../users/update-cover-image.md))
-- [ ] **2. Config Cloudinary** env schema, `.env.example`, getter `cloudinary` แล้วผู้ใช้ใส่ key จริงใน `.env`
+- [x] **2. Config Cloudinary** env schema, `.env.example`, getter `cloudinary` แล้วผู้ใช้ใส่ key จริงใน `.env`
   - ทดสอบ: app boot ได้ และถ้าขาด key app ต้อง boot ไม่ขึ้น
-- [ ] **3. Route เปล่า `PUT /users/me/profile-image`** มี `FileInterceptor` + `ParseFilePipe` คืนข้อมูลไฟล์ชั่วคราว (`mimeType`, `size`)
+- [x] **3. Route เปล่า `PUT /users/me/profile-image`** มี `FileInterceptor` + `ParseFilePipe` คืนข้อมูลไฟล์ชั่วคราว (`mimeType`, `size`)
   - ทดสอบ: curl `-F image=@...` ดู flow ของ multipart, กรณี 400 และ 413
 - [ ] **4. `ImageStorageModule` + Cloudinary** ต่อเข้ากับ route คืน URL ชั่วคราว (ยังไม่บันทึกลง DB)
   - ทดสอบ: เห็นรูปใน Cloudinary console และอัปซ้ำแล้วรูปเดิมถูกทับ
