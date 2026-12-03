@@ -146,14 +146,36 @@ model Friendship {
 
 ### Docs
 
-หนึ่งไฟล์ต่อ endpoint ใน `docs/friends/` ใช้ layout เดียวกับ `docs/users/get.md` เขียนตอนเริ่มขั้นของ endpoint นั้นด้วยสถานะ "ออกแบบแล้ว ยังไม่ได้ implement" แล้วเปลี่ยนเป็น "ใช้งานได้แล้ว" หลังผู้ใช้ทดสอบ
+หนึ่งไฟล์ต่อ endpoint ใน `docs/friends/` ใช้ layout เดียวกับ `docs/auth/register.md` และ `docs/users/get.md` เขียนครบทุก endpoint ไว้ก่อนเริ่มโค้ดด้วยสถานะ "ออกแบบแล้ว ยังไม่ได้ implement" แล้วเปลี่ยนเป็น "ใช้งานได้แล้ว" ในขั้นของ endpoint นั้นหลังผู้ใช้ทดสอบ โค้ดต้องตรงกับ doc รวมถึงข้อความ error และลำดับการตรวจ
+
+| ไฟล์ | Endpoint |
+|---|---|
+| [send-request.md](../friends/send-request.md) | `POST /friends/requests/:userId` |
+| [status.md](../friends/status.md) | `GET /friends/status/:userId` |
+| [cancel-request.md](../friends/cancel-request.md) | `DELETE /friends/requests/:userId` |
+| [accept-request.md](../friends/accept-request.md) | `POST /friends/requests/:userId/accept` |
+| [reject-request.md](../friends/reject-request.md) | `POST /friends/requests/:userId/reject` |
+| [unfriend.md](../friends/unfriend.md) | `DELETE /friends/:userId` |
+| [incoming-requests.md](../friends/incoming-requests.md) | `GET /friends/requests/incoming` |
+| [outgoing-requests.md](../friends/outgoing-requests.md) | `GET /friends/requests/outgoing` |
+| [list-friends.md](../friends/list-friends.md) | `GET /friends/of/:userId` |
+
+ข้อความใน `error.message` ของ code ใหม่:
+
+| code | `message` |
+|---|---|
+| `CANNOT_FRIEND_SELF` | `Cannot be friends with yourself` |
+| `FRIEND_REQUEST_ALREADY_EXISTS` | `Friend request already exists` |
+| `ALREADY_FRIENDS` | `Already friends` |
+| `FRIEND_REQUEST_NOT_FOUND` | `Friend request not found` |
+| `FRIENDSHIP_NOT_FOUND` | `Friendship not found` |
 
 ## ลำดับการ implement
 
 ทำทีละขั้น: บอกก่อนว่าจะแก้ไฟล์ไหน → ทำเฉพาะขั้นนั้น → ตรวจ (tsc, lint, curl ที่ทำได้) → ผู้ใช้ทดสอบ → commit → push เมื่อสั่ง
 
-- [ ] **1. Plan** ไฟล์นี้
-- [ ] **2. Schema + migration** enum, model, back-relation ใน `User`, CHECK constraints, generate client
+- [x] **1. Plan + docs** ไฟล์นี้ และ docs ของทั้ง 9 endpoint ใน `docs/friends/`
+- [x] **2. Schema + migration** enum, model, back-relation ใน `User`, CHECK constraints, generate client
   - ทดสอบ: `prisma migrate status`, ดู SQL ที่ได้, tsc
 - [ ] **3. โครง module** `nest g module/controller/service friend`, repository ว่าง, types, errors + code ในตาราง status, params schema, `toPair`
   - ทดสอบ: tsc, lint, app boot ได้
