@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { HashService } from '../hash/hash.service.js';
+import {
+  ImageStorage,
+  type ImageFile,
+} from '../image-storage/image-storage.js';
 import { UserNotFoundError } from './user.errors.js';
 import { UserRepository } from './user.repository.js';
 import type { User, UserCredentials } from './user.types.js';
@@ -14,6 +18,7 @@ export class UserService {
   constructor(
     private readonly hashService: HashService,
     private readonly userRepository: UserRepository,
+    private readonly imageStorage: ImageStorage,
   ) {}
 
   async create(input: CreateUserInput): Promise<User> {
@@ -34,6 +39,21 @@ export class UserService {
     }
 
     return user;
+  }
+
+  /**
+   * Replaces the user's profile image. The key is fixed per user, so the new
+   * file overwrites the old one and nothing is left to delete.
+   */
+  async updateProfileImage(userId: string, file: ImageFile): Promise<User> {
+    const image = await this.imageStorage.upload(
+      file,
+      `fakebuck/users/${userId}/profile`,
+    );
+
+    return this.userRepository.updateImages(userId, {
+      profileImageUrl: image.url,
+    });
   }
 
   findCredentialsByEmail(email: string): Promise<UserCredentials | null> {

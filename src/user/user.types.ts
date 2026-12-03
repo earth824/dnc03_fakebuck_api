@@ -17,3 +17,9 @@ export interface CreateUserData {
   email: string;
   passwordHash: string;
 }
+
+// A field left out keeps its current value.
+export interface UpdateUserImagesData {
+  profileImageUrl?: string;
+  coverImageUrl?: string;
+}

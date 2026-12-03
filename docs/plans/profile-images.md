@@ -114,7 +114,7 @@ public_id ที่ใช้:
   - ทดสอบ: curl `-F image=@...` ดู flow ของ multipart, กรณี 400 และ 413
 - [x] **4. `ImageStorageModule` + Cloudinary** ต่อเข้ากับ route คืน URL ชั่วคราว (ยังไม่บันทึกลง DB)
   - ทดสอบ: เห็นรูปใน Cloudinary console และอัปซ้ำแล้วรูปเดิมถูกทับ
-- [ ] **5. บันทึกลง DB** `updateImages` ใน repository, method ใน service, `IMAGE_UPLOAD_FAILED` คืน `UserProfileDto`
+- [x] **5. บันทึกลง DB** `updateImages` ใน repository, method ใน service, `IMAGE_UPLOAD_FAILED` คืน `UserProfileDto`
   - ทดสอบ: `GET /users/:id` เห็น URL ใหม่ แล้วเปลี่ยนสถานะ docs เป็น "ใช้งานได้แล้ว"
 - [ ] **6. `PUT /users/me/cover-image`** ใช้ชิ้นเดิมซ้ำ พร้อม docs
 
