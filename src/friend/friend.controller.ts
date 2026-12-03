@@ -1,4 +1,13 @@
-import { Controller, Get, Header, Param, Post } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { User } from '../user/user.types.js';
 import {
@@ -24,6 +33,15 @@ export class FriendController {
     await this.friendService.sendRequest(user.id, params.userId);
 
     return { data: toFriendshipStatusDto(params.userId, 'OUTGOING_REQUEST') };
+  }
+
+  @Delete('requests/:userId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async cancelRequest(
+    @CurrentUser() user: User,
+    @Param({ schema: friendUserIdParamsSchema }) params: FriendUserIdParamsDto,
+  ): Promise<void> {
+    await this.friendService.cancelRequest(user.id, params.userId);
   }
 
   @Get('status/:userId')

@@ -183,7 +183,7 @@ model Friendship {
   - ทดสอบ: 201, ส่งซ้ำ 409, ส่งหาตัวเอง 400, userId ไม่มีจริง 404
 - [x] **5. `GET /friends/status/:userId`** ทำต่อจากส่งคำขอทันที เพื่อใช้เช็กผลในขั้นถัดไป
   - ทดสอบ: A เห็น `OUTGOING_REQUEST`, B เห็น `INCOMING_REQUEST`, คนอื่นเห็น `NONE`
-- [ ] **6. `DELETE /friends/requests/:userId`** ยกเลิกคำขอ
+- [x] **6. `DELETE /friends/requests/:userId`** ยกเลิกคำขอ
   - ทดสอบ: 204 แล้วสถานะเป็น `NONE`, ยกเลิกซ้ำ 404
 - [ ] **7. `POST /friends/requests/:userId/accept`** ยอมรับ
   - ทดสอบ: 200 สถานะ `FRIENDS` ทั้งคู่, คนส่งกด accept เอง 404, ส่งคำขออีก 409 `ALREADY_FRIENDS`

@@ -47,4 +47,20 @@ export class FriendRepository {
       throw error;
     }
   }
+
+  /**
+   * Deletes the pair's PENDING request sent by `requesterId`, in one
+   * statement so the row cannot be accepted in between. Returns false when
+   * there was no such row.
+   */
+  async deletePendingRequest(
+    pair: FriendPair,
+    requesterId: string,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.friendship.deleteMany({
+      where: { ...pair, requesterId, status: 'PENDING' },
+    });
+
+    return count > 0;
+  }
 }

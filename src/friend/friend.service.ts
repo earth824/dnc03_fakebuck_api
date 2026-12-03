@@ -5,6 +5,7 @@ import {
   AlreadyFriendsError,
   CannotFriendSelfError,
   FriendRequestAlreadyExistsError,
+  FriendRequestNotFoundError,
 } from './friend.errors.js';
 import { FriendRepository } from './friend.repository.js';
 import type { Friendship, RelationshipStatus } from './friend.types.js';
@@ -57,14 +58,35 @@ export class FriendService {
     return toRelationshipStatus(friendship, meId);
   }
 
+  /**
+   * Cancels the PENDING request `meId` sent to `userId`. An unknown user is
+   * not told apart: there is simply no request (FRIEND_REQUEST_NOT_FOUND).
+   */
+  async cancelRequest(meId: string, userId: string): Promise<void> {
+    checkNotSelf(meId, userId);
+
+    const deleted = await this.friendRepository.deletePendingRequest(
+      toPair(meId, userId),
+      meId,
+    );
+
+    if (!deleted) {
+      throw new FriendRequestNotFoundError();
+    }
+  }
+
   // The first checks of send and status: not yourself, and the other user
   // exists (USER_NOT_FOUND).
   private async checkOtherUser(meId: string, userId: string): Promise<void> {
-    if (meId === userId) {
-      throw new CannotFriendSelfError();
-    }
+    checkNotSelf(meId, userId);
 
     await this.userService.getById(userId);
+  }
+}
+
+function checkNotSelf(meId: string, userId: string): void {
+  if (meId === userId) {
+    throw new CannotFriendSelfError();
   }
 }
 
