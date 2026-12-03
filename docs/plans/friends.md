@@ -1,6 +1,6 @@
 # Plan: เพื่อน (ฝั่ง API)
 
-> **สถานะ:** ออกแบบแล้ว ยังไม่ได้ implement
+> **สถานะ:** ฝั่ง API ใช้งานได้แล้ว (ขั้น 1–11) ฝั่ง web ยังไม่ได้ทำ
 >
 > ส่วนของ web จะเขียนแยกใน repo web ที่ `docs/plans/friends.md` เมื่อฝั่ง API เสร็จ (ร่างไว้ใน [ส่วนของ web](#ส่วนของ-web))
 
@@ -185,15 +185,15 @@ model Friendship {
   - ทดสอบ: A เห็น `OUTGOING_REQUEST`, B เห็น `INCOMING_REQUEST`, คนอื่นเห็น `NONE`
 - [x] **6. `DELETE /friends/requests/:userId`** ยกเลิกคำขอ
   - ทดสอบ: 204 แล้วสถานะเป็น `NONE`, ยกเลิกซ้ำ 404
-- [ ] **7. `POST /friends/requests/:userId/accept`** ยอมรับ
+- [x] **7. `POST /friends/requests/:userId/accept`** ยอมรับ
   - ทดสอบ: 200 สถานะ `FRIENDS` ทั้งคู่, คนส่งกด accept เอง 404, ส่งคำขออีก 409 `ALREADY_FRIENDS`
-- [ ] **8. `POST /friends/requests/:userId/reject`** ปฏิเสธ
+- [x] **8. `POST /friends/requests/:userId/reject`** ปฏิเสธ
   - ทดสอบ: 204 แล้วสถานะเป็น `NONE`, ส่งใหม่ได้
-- [ ] **9. `DELETE /friends/:userId`** เลิกเป็นเพื่อน
+- [x] **9. `DELETE /friends/:userId`** เลิกเป็นเพื่อน
   - ทดสอบ: 204, ทำซ้ำ 404 `FRIENDSHIP_NOT_FOUND`, คำขอที่ยัง `PENDING` ใช้ endpoint นี้ไม่ได้
-- [ ] **10. `UserSummaryDto` + `GET /friends/requests/incoming` และ `/outgoing`**
+- [x] **10. `UserSummaryDto` + `GET /friends/requests/incoming` และ `/outgoing`**
   - ทดสอบ: แต่ละฝั่งเห็นคำขอของตัวเองถูกทิศ เรียงใหม่สุดก่อน ไม่มีอีเมล
-- [ ] **11. `GET /friends/of/:userId`**
+- [x] **11. `GET /friends/of/:userId`**
   - ทดสอบ: เห็นเฉพาะ `ACCEPTED`, ดูของคนอื่นได้, userId ไม่มีจริง 404
 
 ## ส่วนของ web
