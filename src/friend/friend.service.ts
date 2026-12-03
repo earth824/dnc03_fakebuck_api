@@ -75,6 +75,22 @@ export class FriendService {
     }
   }
 
+  /** Accepts the PENDING request `userId` sent to `meId`. */
+  async acceptRequest(meId: string, userId: string): Promise<void> {
+    checkNotSelf(meId, userId);
+
+    // The other user must be the requester: the sender cannot accept their
+    // own request.
+    const accepted = await this.friendRepository.acceptRequest(
+      toPair(meId, userId),
+      userId,
+    );
+
+    if (!accepted) {
+      throw new FriendRequestNotFoundError();
+    }
+  }
+
   // The first checks of send and status: not yourself, and the other user
   // exists (USER_NOT_FOUND).
   private async checkOtherUser(meId: string, userId: string): Promise<void> {

@@ -44,6 +44,17 @@ export class FriendController {
     await this.friendService.cancelRequest(user.id, params.userId);
   }
 
+  @Post('requests/:userId/accept')
+  @HttpCode(HttpStatus.OK)
+  async acceptRequest(
+    @CurrentUser() user: User,
+    @Param({ schema: friendUserIdParamsSchema }) params: FriendUserIdParamsDto,
+  ): Promise<{ data: FriendshipStatusDto }> {
+    await this.friendService.acceptRequest(user.id, params.userId);
+
+    return { data: toFriendshipStatusDto(params.userId, 'FRIENDS') };
+  }
+
   @Get('status/:userId')
   // Always show the latest status.
   @Header('Cache-Control', 'no-store')
