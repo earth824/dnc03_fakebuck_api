@@ -179,7 +179,7 @@ model Friendship {
   - ทดสอบ: `prisma migrate status`, ดู SQL ที่ได้, tsc
 - [x] **3. โครง module** `nest g module/controller/service friend`, repository ว่าง, types, errors + code ในตาราง status, params schema, `toPair`
   - ทดสอบ: tsc, lint, app boot ได้
-- [ ] **4. `POST /friends/requests/:userId`** ส่งคำขอ
+- [x] **4. `POST /friends/requests/:userId`** ส่งคำขอ
   - ทดสอบ: 201, ส่งซ้ำ 409, ส่งหาตัวเอง 400, userId ไม่มีจริง 404
 - [ ] **5. `GET /friends/status/:userId`** ทำต่อจากส่งคำขอทันที เพื่อใช้เช็กผลในขั้นถัดไป
   - ทดสอบ: A เห็น `OUTGOING_REQUEST`, B เห็น `INCOMING_REQUEST`, คนอื่นเห็น `NONE`

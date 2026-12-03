@@ -1,7 +1,50 @@
 import { Injectable } from '@nestjs/common';
+import { isUniqueConstraintError } from '../persistence/prisma-error.js';
 import { PrismaService } from '../persistence/prisma.service.js';
+import type { FriendPair } from './friend-pair.js';
+import type { Friendship } from './friend.types.js';
+
+const friendshipSelect = {
+  id: true,
+  userLowId: true,
+  userHighId: true,
+  requesterId: true,
+  status: true,
+  createdAt: true,
+  acceptedAt: true,
+} as const;
 
 @Injectable()
 export class FriendRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  findByPair(pair: FriendPair): Promise<Friendship | null> {
+    return this.prisma.friendship.findUnique({
+      where: { userLowId_userHighId: pair },
+      select: friendshipSelect,
+    });
+  }
+
+  /**
+   * Creates a PENDING request for the pair, or returns null when the pair
+   * already has a row (in either direction and any status). The unique
+   * constraint decides, so two users sending at the same time get one row.
+   */
+  async createRequest(
+    pair: FriendPair,
+    requesterId: string,
+  ): Promise<Friendship | null> {
+    try {
+      return await this.prisma.friendship.create({
+        data: { ...pair, requesterId },
+        select: friendshipSelect,
+      });
+    } catch (error) {
+      // (userLowId, userHighId) is the only unique column pair besides the id.
+      if (isUniqueConstraintError(error)) {
+        return null;
+      }
+      throw error;
+    }
+  }
 }
